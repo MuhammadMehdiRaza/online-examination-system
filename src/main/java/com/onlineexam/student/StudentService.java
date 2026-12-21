@@ -8,10 +8,12 @@ import java.util.List;
  * Only job: register students and answer "is this student registered?".
  * Methods are synchronized because many threads may call them at the same time.
  */
+// CONCEPT: High cohesion -> this module only manages students
 public class StudentService {
 
     private final List<Student> students = new ArrayList<>();
 
+    // synchronized: only one thread at a time can change the shared list
     public synchronized void registerStudent(Student student) {
         if (student == null) {
             throw new IllegalArgumentException("Student cannot be null.");
@@ -22,6 +24,7 @@ public class StudentService {
         students.add(student);
     }
 
+    // called by many consumer threads at the same time -> synchronized
     public synchronized boolean isRegistered(String studentId) {
         return findStudent(studentId) != null;
     }

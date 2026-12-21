@@ -40,12 +40,14 @@ public class ExamSystemApp {
         submitInBackground(studentPool, system, "S01", answers("B", "Thread Pool", "Semaphore", "TRUE", "CompletableFuture"), onTime);
         submitInBackground(studentPool, system, "S02", answers("b", " thread  pool ", "Semaphore", "true", "Future"), onTime);
         submitInBackground(studentPool, system, "S03", answers("A", "Thread Pool", "Lock", "TRUE", "CompletableFuture"), onTime);
+        // DUPLICATE: S03 submits a second time
         submitInBackground(studentPool, system, "S03", answers("B", "Thread Pool", "Semaphore", "TRUE", "CompletableFuture"), onTime);
         submitInBackground(studentPool, system, "S04", answers("C", "Thread", "Lock", "FALSE", "Future"), onTime);
         submitInBackground(studentPool, system, "S05", answers("B", "Thread Pool", "Semaphore", "FALSE", "Future"), onTime);
         submitInBackground(studentPool, system, "S06", answers("B", "Thread Pool", "Mutex", "TRUE", "CompletableFuture"), onTime);
         submitInBackground(studentPool, system, "S07", answers("B", "Pool", "Semaphore", "TRUE", "Callable"), onTime);
-        submitInBackground(studentPool, system, "S08", answers("B", "Thread Pool", "Semaphore", "TRUE", "CompletableFuture"), deadline.plusMinutes(5));
+        submitInBackground(studentPool, system, "S08", answers("B", "Thread Pool", "Semaphore", "TRUE", "CompletableFuture"), deadline.plusMinutes(5));   // LATE: after the deadline
+        // UNKNOWN: S99 is not registered
         submitInBackground(studentPool, system, "S99", answers("B", "Thread Pool", "Semaphore", "TRUE", "CompletableFuture"), onTime);
 
         studentPool.shutdown();

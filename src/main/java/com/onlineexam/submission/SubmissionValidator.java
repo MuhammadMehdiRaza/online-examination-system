@@ -23,16 +23,20 @@ public class SubmissionValidator {
     }
 
     public SubmissionStatus validate(Submission submission) {
+        // GUARD CLAUSE 1: student must be registered
         if (!studentService.isRegistered(submission.getStudentId())) {
             return SubmissionStatus.REJECTED_UNKNOWN_STUDENT;
         }
+        // GUARD CLAUSE 2: exam must exist
         Exam exam = examService.findExam(submission.getExamId());
         if (exam == null) {
             return SubmissionStatus.REJECTED_UNKNOWN_EXAM;
         }
+        // GUARD CLAUSE 3: deadline check -> late submission is rejected
         if (!exam.isOpenAt(submission.getSubmittedAt())) {
             return SubmissionStatus.REJECTED_LATE;
         }
+        // GUARD CLAUSE 4: duplicate check (thread-safe, uses the ReentrantLock guard)
         // Duplicate check is LAST so a late or invalid attempt does not use up the student's one chance.
         if (!duplicateGuard.markAsSubmitted(submission.getStudentId(), submission.getExamId())) {
             return SubmissionStatus.REJECTED_DUPLICATE;

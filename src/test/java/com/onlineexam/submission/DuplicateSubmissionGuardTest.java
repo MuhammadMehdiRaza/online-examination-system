@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Checks that the ReentrantLock really stops duplicates, even under concurrency. */
 class DuplicateSubmissionGuardTest {
 
+    // duplicate check in a single thread
     @Test
     void firstSubmissionIsAcceptedSecondIsRejected() {
         DuplicateSubmissionGuard guard = new DuplicateSubmissionGuard();
@@ -22,6 +23,7 @@ class DuplicateSubmissionGuardTest {
         assertFalse(guard.markAsSubmitted("S01", "E1"));
     }
 
+    // same student + different exam is NOT a duplicate
     @Test
     void sameStudentCanSubmitDifferentExams() {
         DuplicateSubmissionGuard guard = new DuplicateSubmissionGuard();
@@ -29,6 +31,7 @@ class DuplicateSubmissionGuardTest {
         assertTrue(guard.markAsSubmitted("S01", "E2"));
     }
 
+    // CONCURRENCY TEST: 50 threads submit the SAME paper at once -> the lock lets exactly 1 through
     @Test
     void onlyOneOfFiftySimultaneousDuplicatesIsAccepted() throws Exception {
         DuplicateSubmissionGuard guard = new DuplicateSubmissionGuard();

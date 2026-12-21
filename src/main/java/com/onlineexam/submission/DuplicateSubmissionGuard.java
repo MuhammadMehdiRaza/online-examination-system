@@ -13,7 +13,9 @@ import java.util.concurrent.locks.ReentrantLock;
  */
 public class DuplicateSubmissionGuard {
 
+    // SHARED DATA: every consumer thread reads and writes this list
     private final List<String> acceptedSubmissions = new ArrayList<>();
+    // CONCEPT: ReentrantLock (explicit lock) protects the shared list
     private final ReentrantLock lock = new ReentrantLock();
 
     /**
@@ -22,15 +24,17 @@ public class DuplicateSubmissionGuard {
      */
     public boolean markAsSubmitted(String studentId, String examId) {
         String key = studentId + "-" + examId;
+        // LOCK: from here only ONE thread can run the check + add (critical section)
         lock.lock();
         try {
+            // CHECK: already submitted? -> duplicate, reject
             if (acceptedSubmissions.contains(key)) {
                 return false;
             }
-            acceptedSubmissions.add(key);
+            acceptedSubmissions.add(key);   // ACT: remember this student + exam
             return true;
         } finally {
-            lock.unlock();
+            lock.unlock();   // UNLOCK in finally: always runs, even after an exception (no stuck lock)
         }
     }
 

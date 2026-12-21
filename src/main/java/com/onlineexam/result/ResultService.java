@@ -27,10 +27,11 @@ public class ResultService {
     private final ResultCalculator resultCalculator;
     private final ExecutorService evaluationPool;
 
+    // CONCEPT: Semaphore with 3 permits = at most 3 AI evaluations at the same time
     private final Semaphore aiEvaluatorSlots = new Semaphore(MAX_PARALLEL_AI_EVALUATIONS);
     private final List<Result> results = new ArrayList<>();
-    private final ReentrantLock resultsLock = new ReentrantLock();
-    private final AtomicInteger failedEvaluations = new AtomicInteger(0);
+    private final ReentrantLock resultsLock = new ReentrantLock();   // protects the shared results list
+    private final AtomicInteger failedEvaluations = new AtomicInteger(0);   // thread-safe failure counter
 
     public ResultService(AnswerEvaluator answerEvaluator,
                          ResultCalculator resultCalculator,
@@ -45,6 +46,7 @@ public class ResultService {
      * The caller does not wait; the work continues on the evaluation pool threads.
      */
     public CompletableFuture<Result> evaluateAsync(Submission submission, Exam exam) {
+        // CONCEPT: CompletableFuture chain -> supplyAsync -> thenApply -> thenApply -> exceptionally
         // Step 1: AI marks the answers on a pool thread
         CompletableFuture<Integer> markingTask = CompletableFuture.supplyAsync(
                 () -> evaluateAnswers(submission, exam), evaluationPool);
@@ -62,7 +64,7 @@ public class ResultService {
     private int evaluateAnswers(Submission submission, Exam exam) {
         boolean acquired = false;
         try {
-            aiEvaluatorSlots.acquire();
+            aiEvaluatorSlots.acquire();   // take a permit (waits if all 3 are in use)
             acquired = true;
             LOGGER.info(Thread.currentThread().getName() + " is evaluating answers of "
                     + submission.getStudentId() + " (free AI slots: "
@@ -73,7 +75,7 @@ public class ResultService {
             throw new IllegalStateException("Evaluation interrupted for " + submission.getStudentId(), e);
         } finally {
             if (acquired) {
-                aiEvaluatorSlots.release();
+                aiEvaluatorSlots.release();   // give the permit back (in finally = always)
             }
         }
     }
@@ -86,11 +88,13 @@ public class ResultService {
     }
 
     private Result storeResult(Result result) {
+        // LOCK: one thread at a time checks for an old result and adds the new one
         resultsLock.lock();
         try {
             for (Result saved : results) {
                 if (saved.getStudentId().equals(result.getStudentId())
                         && saved.getExamId().equals(result.getExamId())) {
+                    // duplicate result -> rejected (accurate results)
                     throw new IllegalStateException("Result already exists for " + result.getStudentId());
                 }
             }
@@ -105,7 +109,7 @@ public class ResultService {
     private Result handleFailure(Submission submission, Throwable error) {
         failedEvaluations.incrementAndGet();
         LOGGER.warning("Evaluation failed for " + submission.getStudentId() + ": " + error.getMessage());
-        return null;
+        return null;   // fail-safe: one failed paper does not stop the whole system
     }
 
     public List<Result> getResults() {

@@ -36,12 +36,14 @@ class SubmissionValidatorTest {
         validator = new SubmissionValidator(studentService, examService, new DuplicateSubmissionGuard());
     }
 
+    // REQUIREMENT: valid submission -> ACCEPTED
     @Test
     void shouldAcceptValidSubmission() {
         Submission submission = new Submission("S01", "E1", answers, DEADLINE.minusMinutes(5));
         assertEquals(SubmissionStatus.ACCEPTED, validator.validate(submission));
     }
 
+    // REQUIREMENT: duplicate submission -> second attempt REJECTED_DUPLICATE
     @Test
     void shouldRejectDuplicateSubmissionFromSameStudent() {
         Submission first = new Submission("S01", "E1", answers, DEADLINE.minusMinutes(5));
@@ -50,6 +52,7 @@ class SubmissionValidatorTest {
         assertEquals(SubmissionStatus.REJECTED_DUPLICATE, validator.validate(second));
     }
 
+    // different students are NOT duplicates of each other
     @Test
     void shouldAcceptDifferentStudentsForSameExam() {
         assertEquals(SubmissionStatus.ACCEPTED,
@@ -58,18 +61,21 @@ class SubmissionValidatorTest {
                 validator.validate(new Submission("S02", "E1", answers, DEADLINE)));
     }
 
+    // REQUIREMENT: deadline enforcement -> late submission REJECTED_LATE
     @Test
     void shouldRejectSubmissionAfterDeadline() {
         Submission late = new Submission("S01", "E1", answers, DEADLINE.plusSeconds(1));
         assertEquals(SubmissionStatus.REJECTED_LATE, validator.validate(late));
     }
 
+    // BVA: exactly at the deadline is still on time
     @Test
     void shouldAcceptSubmissionExactlyAtDeadline() {
         Submission onBoundary = new Submission("S01", "E1", answers, DEADLINE);
         assertEquals(SubmissionStatus.ACCEPTED, validator.validate(onBoundary));
     }
 
+    // a rejected late attempt must not count as the student's one submission
     @Test
     void lateAttemptShouldNotBlockLaterValidAttempt() {
         // A late attempt is rejected but must NOT be counted as the student's one submission.
@@ -78,12 +84,14 @@ class SubmissionValidatorTest {
         assertEquals(SubmissionStatus.ACCEPTED, validator.validate(valid));
     }
 
+    // unknown student -> REJECTED_UNKNOWN_STUDENT
     @Test
     void shouldRejectUnregisteredStudent() {
         Submission unknown = new Submission("S99", "E1", answers, DEADLINE);
         assertEquals(SubmissionStatus.REJECTED_UNKNOWN_STUDENT, validator.validate(unknown));
     }
 
+    // unknown exam -> REJECTED_UNKNOWN_EXAM
     @Test
     void shouldRejectUnknownExam() {
         Submission wrongExam = new Submission("S01", "E404", answers, DEADLINE);

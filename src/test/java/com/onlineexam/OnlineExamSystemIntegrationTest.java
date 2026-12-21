@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Integration test: all modules working together with many concurrent students. */
 class OnlineExamSystemIntegrationTest {
 
+    // INTEGRATION + CONCURRENCY: 20 students + 5 duplicates submit at once -> 20 accepted, 5 rejected, 20 results
     @Test
     void shouldProcessManyConcurrentSubmissionsWithoutDuplicates() throws Exception {
         OnlineExamSystem system = new OnlineExamSystem(new AiAnswerEvaluator(10), 5, 3);

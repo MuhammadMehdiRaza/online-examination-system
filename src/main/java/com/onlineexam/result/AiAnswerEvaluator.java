@@ -7,6 +7,7 @@ import java.util.List;
  * It "understands" small differences: it ignores upper/lower case and extra spaces.
  * The delay simulates the time a real AI model takes to mark one paper.
  */
+// IMPLEMENTS the interface (the result module only knows the interface)
 public class AiAnswerEvaluator implements AnswerEvaluator {
 
     private final long delayMillis;
@@ -17,7 +18,7 @@ public class AiAnswerEvaluator implements AnswerEvaluator {
 
     @Override
     public int countCorrectAnswers(List<String> studentAnswers, List<String> answerKey) {
-        simulateAiThinkingTime();
+        simulateAiThinkingTime();   // slow AI call -> this is why evaluation runs asynchronously
         int correct = 0;
         for (int i = 0; i < answerKey.size(); i++) {
             if (i < studentAnswers.size() && isSameAnswer(studentAnswers.get(i), answerKey.get(i))) {
