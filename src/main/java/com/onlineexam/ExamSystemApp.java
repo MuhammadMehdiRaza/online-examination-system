@@ -25,7 +25,7 @@ public class ExamSystemApp {
 
         OnlineExamSystem system = new OnlineExamSystem(new AiAnswerEvaluator(300), 5, 3);
 
-        LocalDateTime deadline = LocalDateTime.now().plusHours(1);
+        LocalDateTime deadline = LocalDateTime.now(java.time.ZoneId.systemDefault()).plusHours(1);
         system.createExam(EXAM_ID, "Software Construction Final",
                 answers("B", "Thread Pool", "Semaphore", "TRUE", "CompletableFuture"), deadline);
 
@@ -70,11 +70,7 @@ public class ExamSystemApp {
     }
 
     private static List<String> answers(String... values) {
-        List<String> list = new ArrayList<>();
-        for (String value : values) {
-            list.add(value);
-        }
-        return list;
+        return new ArrayList<>(java.util.Arrays.asList(values));   // Sonar S3012 fixed
     }
 
     private static void printResults(OnlineExamSystem system) {

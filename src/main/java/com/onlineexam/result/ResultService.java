@@ -57,7 +57,7 @@ public class ResultService {
 
         // Step 3: save the result; Step 4: if anything failed, handle it safely
         return resultTask
-                .thenApply(result -> storeResult(result))
+                .thenApply(this::storeResult)
                 .exceptionally(error -> handleFailure(submission, error));
     }
 
@@ -66,9 +66,9 @@ public class ResultService {
         try {
             aiEvaluatorSlots.acquire();   // take a permit (waits if all 3 are in use)
             acquired = true;
-            LOGGER.info(Thread.currentThread().getName() + " is evaluating answers of "
-                    + submission.getStudentId() + " (free AI slots: "
-                    + aiEvaluatorSlots.availablePermits() + ")");
+            LOGGER.log(java.util.logging.Level.INFO, "{0} is evaluating answers of {1} (free AI slots: {2})",
+                    new Object[] {Thread.currentThread().getName(), submission.getStudentId(),
+                        aiEvaluatorSlots.availablePermits()});
             return answerEvaluator.countCorrectAnswers(submission.getAnswers(), exam.getAnswerKey());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
