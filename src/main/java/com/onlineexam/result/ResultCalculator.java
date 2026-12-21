@@ -1,32 +1,50 @@
 package com.onlineexam.result;
 
 /**
- * TDD - GREEN phase.
- * The minimum code needed to make all the tests pass.
- * (Numbers are still hard-coded; they are cleaned up in the REFACTOR step.)
+ * Calculates percentage and grade.
+ * This feature was built with TDD (Red -> Green -> Refactor).
+ *
+ * Grading rules:
+ *   80 - 100 -> A
+ *   65 - <80 -> B
+ *   50 - <65 -> C
+ *    0 - <50 -> F
+ *   below 0 or above 100 -> invalid
  */
 public class ResultCalculator {
 
+    private static final double MAX_PERCENTAGE = 100.0;
+    private static final double GRADE_A_MIN = 80.0;
+    private static final double GRADE_B_MIN = 65.0;
+    private static final double GRADE_C_MIN = 50.0;
+
     public double calculatePercentage(int correctAnswers, int totalQuestions) {
-        if (totalQuestions <= 0 || correctAnswers < 0 || correctAnswers > totalQuestions) {
-            throw new IllegalArgumentException("Invalid answer count.");
+        if (totalQuestions <= 0) {
+            throw new IllegalArgumentException("Total questions must be greater than zero.");
         }
-        return correctAnswers * 100.0 / totalQuestions;
+        if (correctAnswers < 0 || correctAnswers > totalQuestions) {
+            throw new IllegalArgumentException("Correct answers must be between 0 and total questions.");
+        }
+        return (correctAnswers * MAX_PERCENTAGE) / totalQuestions;
     }
 
     public String calculateGrade(double percentage) {
-        if (percentage < 0 || percentage > 100) {
-            throw new IllegalArgumentException("Invalid percentage.");
-        }
-        if (percentage >= 80) {
+        validatePercentage(percentage);
+        if (percentage >= GRADE_A_MIN) {
             return "A";
         }
-        if (percentage >= 65) {
+        if (percentage >= GRADE_B_MIN) {
             return "B";
         }
-        if (percentage >= 50) {
+        if (percentage >= GRADE_C_MIN) {
             return "C";
         }
         return "F";
+    }
+
+    private void validatePercentage(double percentage) {
+        if (percentage < 0 || percentage > MAX_PERCENTAGE) {
+            throw new IllegalArgumentException("Percentage must be between 0 and 100.");
+        }
     }
 }
