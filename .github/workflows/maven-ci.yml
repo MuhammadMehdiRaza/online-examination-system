@@ -31,3 +31,5 @@ jobs:
       - name: Package Application
         run: mvn -B package
 
+      - name: Run Concurrent Demo
+        run: java -jar target/online-examination-system-1.0-SNAPSHOT.jar
