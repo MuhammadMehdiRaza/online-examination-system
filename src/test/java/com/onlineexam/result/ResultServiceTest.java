@@ -43,6 +43,7 @@ class ResultServiceTest {
         pool.shutdownNow();
     }
 
+    // ASYNC: CompletableFuture returns the correct result
     @Test
     void shouldCalculateCorrectResultAsynchronously() {
         ResultService service = new ResultService(new AiAnswerEvaluator(0), new ResultCalculator(), pool);
@@ -60,6 +61,7 @@ class ResultServiceTest {
         assertEquals(1, service.getResults().size());
     }
 
+    // MOCK: verify() the AI is called exactly once per paper
     @Test
     void shouldCallAiEvaluatorExactlyOnce() {
         AnswerEvaluator evaluatorMock = mock(AnswerEvaluator.class);
@@ -72,6 +74,7 @@ class ResultServiceTest {
         verify(evaluatorMock, times(1)).countCorrectAnswers(anyList(), anyList());
     }
 
+    // MOCK thenThrow(): AI failure is handled by exceptionally() -> no crash
     @Test
     void shouldHandleAiFailureWithoutCrashing() {
         AnswerEvaluator failingEvaluator = mock(AnswerEvaluator.class);

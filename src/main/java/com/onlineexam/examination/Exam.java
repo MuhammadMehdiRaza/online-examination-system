@@ -27,13 +27,14 @@ public final class Exam {
         }
         this.examId = examId;
         this.title = title;
-        this.answerKey = new ArrayList<>(answerKey);
+        this.answerKey = new ArrayList<>(answerKey);   // defensive copy: outside code cannot change our answer key
         this.deadline = deadline;
     }
 
     /**
      * A submission is on time if it arrives ON or BEFORE the deadline.
      */
+    // DEADLINE RULE: on time if submittedAt is NOT after the deadline (exactly at deadline = accepted)
     public boolean isOpenAt(LocalDateTime submittedAt) {
         return !submittedAt.isAfter(deadline);
     }
@@ -47,7 +48,7 @@ public final class Exam {
     }
 
     public List<String> getAnswerKey() {
-        return new ArrayList<>(answerKey);
+        return new ArrayList<>(answerKey);   // returns a copy (encapsulation)
     }
 
     public int getTotalQuestions() {

@@ -25,6 +25,7 @@ import java.util.concurrent.TimeUnit;
  * FACADE: connects the four modules (student, examination, submission, result)
  * and gives the outside world a few simple methods.
  */
+// CONCEPT: Facade + low coupling -> the ONLY place where the modules are created and joined
 public class OnlineExamSystem {
 
     private static final int AI_EVALUATION_THREADS = 3;
@@ -38,6 +39,7 @@ public class OnlineExamSystem {
 
     public OnlineExamSystem(AnswerEvaluator answerEvaluator, int queueCapacity, int consumerCount) {
         this.submissionQueue = new SubmissionQueue(queueCapacity);
+        // THREAD POOL for asynchronous AI evaluation (ai-evaluator-1..3)
         this.evaluationPool = Executors.newFixedThreadPool(AI_EVALUATION_THREADS,
                 new NamedThreadFactory("ai-evaluator"));
         this.resultService = new ResultService(answerEvaluator, new ResultCalculator(), evaluationPool);
@@ -62,7 +64,7 @@ public class OnlineExamSystem {
     /** PRODUCER: a student puts a submission into the shared queue. */
     public void submitAnswers(String studentId, String examId, List<String> answers,
                               LocalDateTime submittedAt) throws InterruptedException {
-        submissionQueue.put(new Submission(studentId, examId, answers, submittedAt));
+        submissionQueue.put(new Submission(studentId, examId, answers, submittedAt));   // PRODUCER: put into the shared BlockingQueue
     }
 
     /** Stops consumers, waits for every async evaluation, then closes the AI pool. */

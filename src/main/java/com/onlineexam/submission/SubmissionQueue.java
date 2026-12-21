@@ -12,23 +12,24 @@ import java.util.concurrent.LinkedBlockingQueue;
  */
 public class SubmissionQueue {
 
+    // CONCEPT: BlockingQueue = thread-safe shared buffer between producers and consumers
     private final BlockingQueue<Submission> queue;
 
     public SubmissionQueue(int capacity) {
         if (capacity <= 0) {
             throw new IllegalArgumentException("Queue capacity must be greater than zero.");
         }
-        this.queue = new LinkedBlockingQueue<>(capacity);
+        this.queue = new LinkedBlockingQueue<>(capacity);   // bounded queue: at most 'capacity' waiting submissions
     }
 
     /** PRODUCER side. */
     public void put(Submission submission) throws InterruptedException {
-        queue.put(submission);
+        queue.put(submission);   // PRODUCER: waits if the queue is FULL
     }
 
     /** CONSUMER side. */
     public Submission take() throws InterruptedException {
-        return queue.take();
+        return queue.take();   // CONSUMER: waits if the queue is EMPTY
     }
 
     public int size() {

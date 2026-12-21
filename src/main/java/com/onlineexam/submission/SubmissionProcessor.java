@@ -30,8 +30,9 @@ public class SubmissionProcessor {
     private final ExamService examService;
     private final ResultService resultService;
     private final int consumerCount;
-    private final ExecutorService consumerPool;
+    private final ExecutorService consumerPool;   // CONCEPT: thread pool of consumer workers
 
+    // CONCEPT: AtomicInteger = thread-safe counter (no lost updates when threads add at once)
     private final AtomicInteger acceptedCount = new AtomicInteger(0);
     private final AtomicInteger rejectedCount = new AtomicInteger(0);
     private final List<CompletableFuture<Result>> pendingResults = new ArrayList<>();
@@ -47,13 +48,14 @@ public class SubmissionProcessor {
         this.examService = examService;
         this.resultService = resultService;
         this.consumerCount = consumerCount;
+        // THREAD POOL (ExecutorService): fixed number of reusable threads named consumer-1, consumer-2 ...
         this.consumerPool = Executors.newFixedThreadPool(consumerCount, new NamedThreadFactory("consumer"));
     }
 
     /** Starts the consumer workers in the thread pool. */
     public void startConsumers() {
         for (int i = 0; i < consumerCount; i++) {
-            consumerPool.execute(() -> consumeSubmissions());
+            consumerPool.execute(() -> consumeSubmissions());   // each pool thread runs the consumer loop
         }
     }
 
@@ -61,18 +63,20 @@ public class SubmissionProcessor {
     private void consumeSubmissions() {
         try {
             while (true) {
-                Submission submission = queue.take();
+                Submission submission = queue.take();   // CONSUMER: take next submission (waits if queue is empty)
+                // POISON PILL received -> this worker stops
                 if (submission.isPoisonPill()) {
                     break;
                 }
                 handleSubmission(submission);
             }
         } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+            Thread.currentThread().interrupt();   // keep the interrupt flag, do not swallow it
         }
     }
 
     private void handleSubmission(Submission submission) {
+        // validate: unknown student / unknown exam / late / duplicate
         SubmissionStatus status = validator.validate(submission);
         if (status != SubmissionStatus.ACCEPTED) {
             rejectedCount.incrementAndGet();
@@ -83,7 +87,9 @@ public class SubmissionProcessor {
         acceptedCount.incrementAndGet();
         LOGGER.info(Thread.currentThread().getName() + " accepted " + submission.getStudentId());
         Exam exam = examService.findExam(submission.getExamId());
+        // ASYNC: start AI evaluation and continue at once (this thread does not wait)
         CompletableFuture<Result> future = resultService.evaluateAsync(submission, exam);
+        // synchronized block: the futures list is shared by all consumer threads
         synchronized (pendingResults) {
             pendingResults.add(future);
         }
@@ -92,9 +98,9 @@ public class SubmissionProcessor {
     /** Sends one poison pill per consumer, then waits for the pool to finish. */
     public void stopConsumers() throws InterruptedException {
         for (int i = 0; i < consumerCount; i++) {
-            queue.put(Submission.POISON_PILL);
+            queue.put(Submission.POISON_PILL);   // one stop message per consumer
         }
-        consumerPool.shutdown();
+        consumerPool.shutdown();   // no new tasks; running tasks finish
         if (!consumerPool.awaitTermination(30, TimeUnit.SECONDS)) {
             consumerPool.shutdownNow();
         }
@@ -107,7 +113,7 @@ public class SubmissionProcessor {
             copy = new ArrayList<>(pendingResults);
         }
         for (CompletableFuture<Result> future : copy) {
-            future.join();
+            future.join();   // wait until this async result is finished
         }
     }
 

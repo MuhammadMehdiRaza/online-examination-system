@@ -13,11 +13,13 @@ package com.onlineexam.result;
  */
 public class ResultCalculator {
 
+    // TDD REFACTOR step: magic numbers 100, 80, 65, 50 replaced by named constants
     private static final double MAX_PERCENTAGE = 100.0;
     private static final double GRADE_A_MIN = 80.0;
     private static final double GRADE_B_MIN = 65.0;
     private static final double GRADE_C_MIN = 50.0;
 
+    // Defensive programming: invalid input -> IllegalArgumentException (fail fast)
     public double calculatePercentage(int correctAnswers, int totalQuestions) {
         if (totalQuestions <= 0) {
             throw new IllegalArgumentException("Total questions must be greater than zero.");
@@ -42,6 +44,7 @@ public class ResultCalculator {
         return "F";
     }
 
+    // TDD REFACTOR step: repeated range check extracted into one method (Extract Method)
     private void validatePercentage(double percentage) {
         if (percentage < 0 || percentage > MAX_PERCENTAGE) {
             throw new IllegalArgumentException("Percentage must be between 0 and 100.");

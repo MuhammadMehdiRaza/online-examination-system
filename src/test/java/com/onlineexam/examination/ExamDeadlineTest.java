@@ -24,21 +24,25 @@ class ExamDeadlineTest {
         exam = new Exam("E1", "Final", key, DEADLINE);
     }
 
+    // BVA: 1 second BEFORE deadline -> on time
     @Test
     void shouldAcceptSubmissionOneSecondBeforeDeadline() {
         assertTrue(exam.isOpenAt(DEADLINE.minusSeconds(1)));
     }
 
+    // BVA: exactly AT deadline -> on time
     @Test
     void shouldAcceptSubmissionExactlyAtDeadline() {
         assertTrue(exam.isOpenAt(DEADLINE));
     }
 
+    // BVA: 1 second AFTER deadline -> late
     @Test
     void shouldRejectSubmissionOneSecondAfterDeadline() {
         assertFalse(exam.isOpenAt(DEADLINE.plusSeconds(1)));
     }
 
+    // defensive programming: an exam needs at least one question
     @Test
     void shouldNotAllowExamWithoutQuestions() {
         List<String> emptyKey = new ArrayList<>();

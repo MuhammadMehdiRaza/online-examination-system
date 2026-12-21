@@ -7,6 +7,7 @@ import java.util.List;
  * EXAMINATION MANAGEMENT MODULE.
  * Only job: create examination sessions and find them by ID.
  */
+// CONCEPT: High cohesion -> this module only manages exams
 public class ExamService {
 
     private final List<Exam> exams = new ArrayList<>();
