@@ -1,17 +1,32 @@
 package com.onlineexam.result;
 
 /**
- * TDD - RED phase.
- * Only an empty skeleton exists so the tests compile.
- * Every test is expected to FAIL because nothing is implemented yet.
+ * TDD - GREEN phase.
+ * The minimum code needed to make all the tests pass.
+ * (Numbers are still hard-coded; they are cleaned up in the REFACTOR step.)
  */
 public class ResultCalculator {
 
     public double calculatePercentage(int correctAnswers, int totalQuestions) {
-        return 0;
+        if (totalQuestions <= 0 || correctAnswers < 0 || correctAnswers > totalQuestions) {
+            throw new IllegalArgumentException("Invalid answer count.");
+        }
+        return correctAnswers * 100.0 / totalQuestions;
     }
 
     public String calculateGrade(double percentage) {
-        return "";
+        if (percentage < 0 || percentage > 100) {
+            throw new IllegalArgumentException("Invalid percentage.");
+        }
+        if (percentage >= 80) {
+            return "A";
+        }
+        if (percentage >= 65) {
+            return "B";
+        }
+        if (percentage >= 50) {
+            return "C";
+        }
+        return "F";
     }
 }
