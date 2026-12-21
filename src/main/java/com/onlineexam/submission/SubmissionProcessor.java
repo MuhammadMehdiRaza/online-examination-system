@@ -55,7 +55,7 @@ public class SubmissionProcessor {
     /** Starts the consumer workers in the thread pool. */
     public void startConsumers() {
         for (int i = 0; i < consumerCount; i++) {
-            consumerPool.execute(() -> consumeSubmissions());   // each pool thread runs the consumer loop
+            consumerPool.execute(this::consumeSubmissions);   // each pool thread runs the consumer loop
         }
     }
 
@@ -80,8 +80,8 @@ public class SubmissionProcessor {
         SubmissionStatus status = validator.validate(submission);
         if (status != SubmissionStatus.ACCEPTED) {
             rejectedCount.incrementAndGet();
-            LOGGER.warning(Thread.currentThread().getName() + " rejected "
-                    + submission.getStudentId() + " -> " + status);
+            LOGGER.log(java.util.logging.Level.WARNING, "{0} rejected {1} -> {2}",
+                    new Object[] {Thread.currentThread().getName(), submission.getStudentId(), status});
             return;
         }
         acceptedCount.incrementAndGet();
